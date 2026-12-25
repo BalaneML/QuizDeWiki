@@ -74,6 +74,16 @@ describe("判定", () => {
   });
 });
 
+describe("直前の判定の記録", () => {
+  it("判定の結果と番号を残し、次の人が押しても抜けても変えない", () => {
+    const first = press(start, "a");
+    const wrong = judge(first, "wrong");
+    expect(wrong.undo).toMatchObject({ turn: first.turn, result: "wrong" });
+    const left = removePlayer(press(wrong, "b"), "b");
+    expect(left.undo).toBe(wrong.undo);
+  });
+});
+
 describe("誤答した人の休み", () => {
   it("次の人が誤答するまで休み", () => {
     let quiz = judge(press(withSettings("untilNextWrong"), "a"), "wrong");

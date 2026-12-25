@@ -109,7 +109,7 @@ function judge(quiz: QuizState, result: JudgeResult): QuizState {
         ? restAfterWrong(quiz, answererId)
         : [],
     scores: addPoints(quiz.scores, answererId, points),
-    undo: { round, answererId, restingIds, points },
+    undo: { turn: quiz.turn, result, round, answererId, restingIds, points },
   };
 }
 

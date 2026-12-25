@@ -8,6 +8,7 @@ import { AssignView } from "../../features/lobby/AssignView";
 import { RoomMenu } from "../../features/lobby/RoomMenu";
 import { WaitingView } from "../../features/lobby/WaitingView";
 import { AnswererView } from "../../features/quiz/AnswererView";
+import { useJudgeSound, useSoundUnlock } from "../../features/quiz/sound";
 import { QuestionerView } from "../../features/quiz/QuestionerView";
 import { ScoreBoard } from "../../features/quiz/ScoreBoard";
 import {
@@ -24,6 +25,7 @@ function savedPlayer(): Player | null {
 
 function RoomEntrance() {
   const roomId = useSearchParams().get("id") ?? "";
+  useSoundUnlock();
   const [name, setName] = useState("");
   // 入口で名前を入れた人と、開き直した人には、もう一度聞かない
   const [player, setPlayer] = useState(savedPlayer);
@@ -69,6 +71,7 @@ function RoomNotFound() {
 function Room({ roomId, player }: { roomId: string; player: Player }) {
   const router = useRouter();
   const { connected, closed, view, send } = useRoom(roomId, player);
+  useJudgeSound(view?.quiz ?? null);
 
   if (closed) return <RoomNotFound />;
   if (view === null) return <p className="message">接続しています…</p>;
@@ -105,6 +108,9 @@ function Room({ roomId, player }: { roomId: string; player: Player }) {
           restingIds={quiz.restingIds}
           members={members}
           connectedIds={connectedIds}
+          playerId={player.id}
+          // 出題者が、誰に答えさせるかを一覧でも見分けられるようにする
+          highlightedId={isQuestioner ? quiz.answererId : null}
           questionerId={lobby.phase === "playing" ? lobby.questionerId : null}
           onAdjust={
             lobby.phase === "playing" && isQuestioner

@@ -32,6 +32,7 @@ export function AssignView({ lobby, connectedIds, playerId, send }: Props) {
               onChange={() => setSelectedId(member.id)}
             />
             <span>{member.name}</span>
+            {member.id === playerId && <span className="tag">あなた</span>}
             {!connectedIds.includes(member.id) && (
               <span className="tag">不在</span>
             )}

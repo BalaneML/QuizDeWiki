@@ -7,6 +7,7 @@
   --buzzer-edge: #98201a;
   --mine: #1f7a46;
   --mine-edge: #13502d;
+  --highlight: #ffd84d;
   --off: #8b8e95;
   --off-edge: #63666c;
 }
@@ -21,6 +22,17 @@ body {
   color: var(--text);
   font-family: system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif;
   line-height: 1.6;
+  /* 連打や長押しで、文字の選択とコピーのメニューが出るのを防ぐ */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* 名前の入力と、招待リンクのコピーには文字の選択が要る */
+input {
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
 }
 
 main {
@@ -133,11 +145,8 @@ button:disabled:not(.buzzer-button) {
   color: #fff;
   font-size: 2.25rem;
   font-weight: 700;
-  /* 連打による拡大や、長押しの選択とメニューを防ぐ */
+  /* 連打による拡大を防ぐ */
   touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -202,6 +211,61 @@ button:disabled:not(.buzzer-button) {
   min-height: 3rem;
   border-bottom: 1px solid var(--line);
   overflow-wrap: anywhere;
+}
+
+.members li[data-highlighted] {
+  padding-left: 0.5rem;
+  border-radius: 0.5rem;
+  background: var(--highlight);
+  font-weight: 700;
+  animation: glow 0.9s ease-in-out infinite alternate;
+}
+
+.members li[data-highlighted] .tag {
+  border-color: currentColor;
+  color: var(--text);
+}
+
+@keyframes glow {
+  to {
+    box-shadow: 0 0 1rem 0.25rem var(--highlight);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .members li[data-highlighted] {
+    animation: none;
+  }
+}
+
+.copy-result {
+  /* 知らせが消えても、下のボタンの位置が動かないようにする */
+  min-height: 3.25rem;
+  margin: 0;
+}
+
+.copy-result span {
+  display: block;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+}
+
+.copy-result [data-result="copied"] {
+  background: var(--mine);
+  animation: fade-out 0.4s ease-out 2.8s forwards;
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.copy-result [data-result="failed"] {
+  background: var(--buzzer);
 }
 
 .tag {
@@ -287,6 +351,17 @@ fieldset {
 summary {
   padding: 0.75rem 0;
   cursor: pointer;
+}
+
+.credit {
+  margin-top: 2rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.credit a {
+  color: inherit;
 }
 
 .room-menu {

@@ -26,8 +26,11 @@ export type QuizState = {
   /** 名簿にいる全員の得点 */
   scores: Record<string, number>;
   settings: QuizSettings;
-  /** 直前の判定の前の様子。取り消せる判定が無ければ null */
+  /** 直前の判定と、その前の様子。取り消せる判定が無ければ null */
   undo: {
+    /** 判定したときの番号。画面が新しい判定を見分けて音を鳴らすのにも使う */
+    turn: number;
+    result: JudgeResult;
     round: number;
     answererId: string | null;
     restingIds: string[];

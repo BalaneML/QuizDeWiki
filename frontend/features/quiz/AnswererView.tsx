@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { QuizClientMessage, QuizState } from "../../../shared/quiz";
 import type { Player } from "../../../shared/room";
+import { playBuzz } from "./sound";
 
 type Props = {
   quiz: QuizState;
@@ -42,7 +43,9 @@ export function AnswererView({
 
   function buzz() {
     if (disabled || waiting) return;
-    if (send({ type: "buzz", turn })) setPressedTurn(turn);
+    if (!send({ type: "buzz", turn })) return;
+    playBuzz();
+    setPressedTurn(turn);
   }
 
   return (

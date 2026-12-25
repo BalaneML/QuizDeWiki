@@ -233,4 +233,6 @@ next-env.d.ts
 backend/worker-configuration.d.ts
 # 上の Python 向けの lib/ から、画面の共通コードを除く
 !frontend/lib/
+# 効果音は配布元が再配布を禁じているか、可否を確かめていないので、公開しない
+frontend/public/sounds/*.mp3
 docs/

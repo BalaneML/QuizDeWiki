@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { useSoundUnlock } from "../features/quiz/sound";
 import { loadPlayerName, savePlayerName } from "../lib/playerSession";
 import { randomId } from "../lib/randomId";
 
@@ -9,6 +10,7 @@ type Mode = "choose" | "create" | "enter";
 
 export default function HomePage() {
   const router = useRouter();
+  useSoundUnlock();
   const [mode, setMode] = useState<Mode>("choose");
   const [name, setName] = useState("");
   const [roomName, setRoomName] = useState("");
@@ -68,6 +70,11 @@ export default function HomePage() {
         >
           部屋に入る
         </button>
+        <p className="credit">
+          効果音：
+          <a href="https://otologic.jp/">OtoLogic</a>、
+          <a href="https://soundeffect-lab.info/">効果音ラボ</a>
+        </p>
       </>
     );
   }

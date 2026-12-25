@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { LobbyClientMessage, LobbyState } from "../../../shared/lobby";
 
 type Props = {
@@ -17,16 +17,30 @@ export function WaitingView({
   playerId,
   send,
 }: Props) {
-  const [copyResult, setCopyResult] = useState("");
+  const inviteRef = useRef<HTMLInputElement>(null);
+  const [copyResult, setCopyResult] = useState<"copied" | "failed" | null>(
+    null,
+  );
+  const [copyCount, setCopyCount] = useState(0);
   const url = `${window.location.origin}/room?id=${roomId}`;
 
   async function copy() {
+    let copied: boolean;
     try {
       await navigator.clipboard.writeText(url);
-      setCopyResult("コピーしました。");
+      copied = true;
     } catch {
-      setCopyResult("コピーできませんでした。上のリンクを選んでください。");
+      // https でないと clipboard は使えないので、欄を選んでコピーする古い方法を試す
+      inviteRef.current?.select();
+      copied = document.execCommand("copy");
+      if (copied) {
+        // 選んだままだと、スマホで選択のメニューが残る
+        window.getSelection()?.removeAllRanges();
+        inviteRef.current?.blur();
+      }
     }
+    setCopyResult(copied ? "copied" : "failed");
+    setCopyCount((count) => count + 1);
   }
 
   return (
@@ -35,6 +49,7 @@ export function WaitingView({
       <label htmlFor="invite">招待リンク</label>
       <input
         id="invite"
+        ref={inviteRef}
         value={url}
         readOnly
         onFocus={(event) => event.target.select()}
@@ -42,13 +57,28 @@ export function WaitingView({
       <button type="button" className="secondary-button" onClick={copy}>
         リンクをコピー
       </button>
-      <p role="status">{copyResult}</p>
+      <p role="status" className="copy-result">
+        {copyResult !== null && (
+          <span
+            // 続けて押したときに、消えるまでの時間を数え直す
+            key={copyCount}
+            data-result={copyResult}
+            // 成功の知らせだけが、CSS のアニメーションで消える
+            onAnimationEnd={() => setCopyResult(null)}
+          >
+            {copyResult === "copied"
+              ? "✓ リンクをコピーしました"
+              : "コピーできませんでした。上のリンクを選んでコピーしてください"}
+          </span>
+        )}
+      </p>
 
       <h2>集まった人（{lobby.members.length}人）</h2>
       <ul className="members">
         {lobby.members.map((member) => (
           <li key={member.id}>
             <span>{member.name}</span>
+            {member.id === playerId && <span className="tag">あなた</span>}
             {member.id === lobby.hostId && <span className="tag">Host</span>}
             {!connectedIds.includes(member.id) && (
               <span className="tag">不在</span>
