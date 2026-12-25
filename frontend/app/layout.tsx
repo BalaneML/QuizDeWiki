@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "QuizDeWiki",
-  description: "スマホで使う早押しボタン",
+  description: "出題者が問題を読み上げて遊ぶ、早押しクイズ",
 };
 
 export const viewport: Viewport = {

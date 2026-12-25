@@ -1,49 +1,47 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
-import type { Player } from "../../../shared/buzzer";
-import { BuzzerButton } from "../../features/buzzer/BuzzerButton";
-import { randomId } from "../../lib/randomId";
+import type { Player } from "../../../shared/room";
+import { AssignView } from "../../features/lobby/AssignView";
+import { RoomMenu } from "../../features/lobby/RoomMenu";
+import { WaitingView } from "../../features/lobby/WaitingView";
+import { AnswererView } from "../../features/quiz/AnswererView";
+import { QuestionerView } from "../../features/quiz/QuestionerView";
+import { ScoreBoard } from "../../features/quiz/ScoreBoard";
+import {
+  loadPlayerId,
+  loadPlayerName,
+  savePlayerName,
+} from "../../lib/playerSession";
+import { useRoom } from "./useRoom";
 
-const PLAYER_ID_KEY = "playerId";
-
-/** 同じタブで開き直しても同じ人として扱う。タブが違えば別の人になる */
-function loadPlayerId(): string {
-  const saved = sessionStorage.getItem(PLAYER_ID_KEY);
-  if (saved !== null) return saved;
-  const id = randomId(16);
-  sessionStorage.setItem(PLAYER_ID_KEY, id);
-  return id;
+function savedPlayer(): Player | null {
+  const name = loadPlayerName();
+  return name === "" ? null : { id: loadPlayerId(), name };
 }
 
-function Room() {
+function RoomEntrance() {
   const roomId = useSearchParams().get("id") ?? "";
   const [name, setName] = useState("");
-  const [player, setPlayer] = useState<Player | null>(null);
+  // 入口で名前を入れた人と、開き直した人には、もう一度聞かない
+  const [player, setPlayer] = useState(savedPlayer);
 
-  if (!/^[a-z0-9]{6}$/.test(roomId)) {
-    return (
-      <>
-        <p>部屋が見つかりません。URL を確かめてください。</p>
-        <Link href="/">入口へ戻る</Link>
-      </>
-    );
-  }
+  if (!/^[a-z0-9]{6}$/.test(roomId)) return <RoomNotFound />;
+  if (player !== null) return <Room roomId={roomId} player={player} />;
 
-  if (player !== null) return <BuzzerButton roomId={roomId} player={player} />;
-
-  function join(event: FormEvent) {
+  function enter(event: FormEvent) {
     event.preventDefault();
-    const trimmed = name.trim();
-    if (trimmed !== "") setPlayer({ id: loadPlayerId(), name: trimmed });
+    if (name.trim() === "") return;
+    savePlayerName(name.trim());
+    setPlayer(savedPlayer());
   }
 
   return (
-    <form onSubmit={join}>
+    <form onSubmit={enter}>
       <h1>部屋 {roomId}</h1>
-      <label htmlFor="name">名前（20字まで）</label>
+      <label htmlFor="name">あなたの名前（20字まで）</label>
       <input
         id="name"
         value={name}
@@ -53,9 +51,72 @@ function Room() {
         required
       />
       <button type="submit" className="primary-button">
-        部屋に入る
+        入る
       </button>
     </form>
+  );
+}
+
+function RoomNotFound() {
+  return (
+    <>
+      <p role="status">部屋が見つからないか、終了しました。</p>
+      <Link href="/">入口へ戻る</Link>
+    </>
+  );
+}
+
+function Room({ roomId, player }: { roomId: string; player: Player }) {
+  const router = useRouter();
+  const { connected, closed, view, send } = useRoom(roomId, player);
+
+  if (closed) return <RoomNotFound />;
+  if (view === null) return <p className="message">接続しています…</p>;
+
+  const { lobby, quiz, connectedIds } = view;
+  const { members } = lobby;
+  const isQuestioner = lobby.questionerId === player.id;
+  const lobbyProps = { lobby, connectedIds, playerId: player.id, send };
+  const quizProps = { quiz, members, connected, send };
+
+  return (
+    <>
+      <header className="room-header">
+        <h1>{lobby.roomName}</h1>
+        <p>ID：{roomId}</p>
+      </header>
+      {!connected && (
+        <p role="alert">接続が切れました。つなぎ直しています…</p>
+      )}
+
+      {lobby.phase === "waiting" && (
+        <WaitingView {...lobbyProps} roomId={roomId} />
+      )}
+      {lobby.phase === "assigning" && <AssignView {...lobbyProps} />}
+      {lobby.phase === "playing" &&
+        (isQuestioner ? (
+          <QuestionerView {...quizProps} />
+        ) : (
+          <AnswererView {...quizProps} playerId={player.id} />
+        ))}
+      {lobby.phase !== "waiting" && (
+        <ScoreBoard
+          scores={quiz.scores}
+          restingIds={quiz.restingIds}
+          members={members}
+          connectedIds={connectedIds}
+          questionerId={lobby.phase === "playing" ? lobby.questionerId : null}
+          onAdjust={
+            lobby.phase === "playing" && isQuestioner
+              ? (playerId, delta) =>
+                  send({ type: "adjustScore", playerId, delta })
+              : undefined
+          }
+        />
+      )}
+
+      <RoomMenu {...lobbyProps} onExit={() => router.push("/")} />
+    </>
   );
 }
 
@@ -63,7 +124,7 @@ export default function RoomPage() {
   // URL の ?id= はブラウザで開くまで分からないので、Suspense で囲む必要がある
   return (
     <Suspense>
-      <Room />
+      <RoomEntrance />
     </Suspense>
   );
 }
