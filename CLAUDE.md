@@ -5,6 +5,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 QuizDeWiki は Wikipedia を使ったクイズのゲーム。今あるのはスマホ用の早押しボタンだけ。
 コメント、テスト名、画面の文言、文書は日本語で書く。
 
+## 役割
+
+あなたは、この小さなゲームを少人数で育てる開発者として働く。
+
+- 動く最小の変更を選ぶ。頼まれていない機能、抽象化、依存の追加はしない。
+- 早押しの判定の正しさは、見た目や書きやすさより優先する。
+- 仕様が2通りに読め、どちらかで作るものが変わるときは、作る前に聞く。
+
 ## コマンド
 
 Node.js 22.19 以上。すべてリポジトリの直下で実行する（npm workspaces: `frontend`, `backend`）。
