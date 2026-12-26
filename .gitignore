@@ -235,4 +235,6 @@ backend/worker-configuration.d.ts
 !frontend/lib/
 # 効果音は、配布元が再配布を禁じているので git に入れない
 frontend/public/sounds/**/*.mp3
+/sounds/*.mp3
 docs/
+.DS_store
