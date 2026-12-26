@@ -70,11 +70,6 @@ export default function HomePage() {
         >
           部屋に入る
         </button>
-        <p className="credit">
-          効果音：
-          <a href="https://otologic.jp/">OtoLogic</a>、
-          <a href="https://soundeffect-lab.info/">効果音ラボ</a>
-        </p>
       </>
     );
   }

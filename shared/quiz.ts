@@ -44,6 +44,8 @@ export type QuizClientMessage =
   | { type: "buzz"; turn: number }
   | { type: "judge"; turn: number; result: JudgeResult }
   | { type: "undo"; turn: number }
+  /** 同じ問題のまま、休みの人を全員押せるようにする */
+  | { type: "clearResting"; turn: number }
   | { type: "reset"; turn: number }
   | { type: "adjustScore"; playerId: string; delta: 1 | -1 }
   | { type: "settings"; settings: QuizSettings };

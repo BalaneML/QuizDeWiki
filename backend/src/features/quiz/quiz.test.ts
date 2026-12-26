@@ -107,6 +107,30 @@ describe("誤答した人の休み", () => {
   });
 });
 
+describe("解答権リセット", () => {
+  const clear = (quiz: QuizState, turn = quiz.turn) =>
+    operate(quiz, { type: "clearResting", turn });
+  let resting = judge(press(withSettings("untilNextRound", -1), "a"), "wrong");
+  resting = judge(press(resting, "b"), "wrong");
+
+  it("同じ問題のまま、休みの人が全員また押せる。得点は変えない", () => {
+    const quiz = clear(resting);
+    expect(quiz).toEqual({ ...resting, restingIds: [] });
+    expect(press(quiz, "a").answererId).toBe("a");
+    expect(press(quiz, "b").answererId).toBe("b");
+  });
+
+  it("解答中の人がいる間は何も変えない", () => {
+    const answering = press(resting, "c");
+    expect(clear(answering)).toBe(answering);
+  });
+
+  it("休みの人がいないときと、遅れて届いたときは何も変えない", () => {
+    expect(clear(start)).toBe(start);
+    expect(clear(resting, resting.turn - 1)).toBe(resting);
+  });
+});
+
 describe("取り消し", () => {
   it("得点、休み、問題の番号、解答権を判定の前に戻す", () => {
     const wrong = judge(press(withSettings("untilNextRound", -1), "a"), "wrong");
@@ -120,6 +144,11 @@ describe("取り消し", () => {
     let quiz = judge(press(withSettings("none"), "a"), "correct");
     quiz = operate(quiz, { type: "adjustScore", playerId: "a", delta: 1 });
     expect(undo(quiz).scores.a).toBe(1);
+  });
+
+  it("解答中の人がいる間は何も変えない", () => {
+    const answering = press(judge(start, "pass"), "a");
+    expect(undo(answering)).toBe(answering);
   });
 
   it("1回分しか戻せない", () => {
@@ -188,6 +217,7 @@ describe("parseQuizMessage", () => {
     for (const message of [
       { type: "buzz", turn: 1 },
       { type: "judge", turn: 1, result: "pass" },
+      { type: "clearResting", turn: 1 },
       { type: "adjustScore", playerId: "a", delta: -1 },
       { type: "settings", settings },
     ]) {

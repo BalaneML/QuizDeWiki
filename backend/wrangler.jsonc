@@ -3,6 +3,8 @@
   "name": "quizdewiki",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
+  // 公開先。DNS の登録と証明書は、デプロイのときに Cloudflare が作る
+  "routes": [{ "pattern": "quiz.balaneml.com", "custom_domain": true }],
   "assets": {
     // frontend が書き出した画面。/api/ 以外はここから配る
     "directory": "../frontend/out",

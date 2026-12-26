@@ -13,7 +13,7 @@ export function AssignView({ lobby, connectedIds, playerId, send }: Props) {
   const [selectedId, setSelectedId] = useState(lobby.questionerId);
 
   if (lobby.hostId !== playerId) {
-    return <p className="message">Host が役割を決めています…</p>;
+    return <p className="message">ホストが役割を決めています…</p>;
   }
 
   // 選んだ後に抜けた人は、選ばれていないものとして扱う

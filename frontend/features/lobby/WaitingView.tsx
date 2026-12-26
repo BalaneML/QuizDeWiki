@@ -79,7 +79,7 @@ export function WaitingView({
           <li key={member.id}>
             <span>{member.name}</span>
             {member.id === playerId && <span className="tag">あなた</span>}
-            {member.id === lobby.hostId && <span className="tag">Host</span>}
+            {member.id === lobby.hostId && <span className="tag">ホスト</span>}
             {!connectedIds.includes(member.id) && (
               <span className="tag">不在</span>
             )}
@@ -96,7 +96,7 @@ export function WaitingView({
           しめきって役割を決める
         </button>
       ) : (
-        <p>Host がしめきるのを待っています…</p>
+        <p>ホストがしめきるのを待っています…</p>
       )}
     </section>
   );

@@ -4,6 +4,8 @@ import type {
   QuizState,
 } from "../../../shared/quiz";
 import type { Player } from "../../../shared/room";
+import { AnswerTimer } from "./AnswerTimer";
+import { FunButtons } from "./FunButtons";
 import { SettingsForm } from "./SettingsForm";
 
 type Props = {
@@ -15,7 +17,7 @@ type Props = {
 
 /** 出題者の画面。判定と設定の操作を出す */
 export function QuestionerView({ quiz, members, connected, send }: Props) {
-  const { turn, round, answererId, undo, settings } = quiz;
+  const { turn, round, answererId, restingIds, undo, settings } = quiz;
   const answerer = members.find((m) => m.id === answererId);
   const judge = (result: JudgeResult) => send({ type: "judge", turn, result });
 
@@ -33,6 +35,7 @@ export function QuestionerView({ quiz, members, connected, send }: Props) {
           ? "問題を読んでください"
           : `${answerer.name} さんが解答中`}
       </p>
+      <AnswerTimer quiz={quiz} />
       <div className="judge-buttons">
         <button
           type="button"
@@ -62,11 +65,23 @@ export function QuestionerView({ quiz, members, connected, send }: Props) {
       <button
         type="button"
         className="secondary-button"
-        disabled={!connected || undo === null}
+        disabled={!connected || answererId !== null || undo === null}
         onClick={() => send({ type: "undo", turn })}
       >
         直前の判定を取り消す
       </button>
+      <button
+        type="button"
+        className="secondary-button"
+        disabled={
+          !connected || answererId !== null || restingIds.length === 0
+        }
+        onClick={() => send({ type: "clearResting", turn })}
+      >
+        解答権リセット
+        {restingIds.length > 0 && `（休みの${restingIds.length}人を戻す）`}
+      </button>
+      <FunButtons />
       <details>
         <summary>設定とやり直し</summary>
         <SettingsForm

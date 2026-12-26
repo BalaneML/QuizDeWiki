@@ -1,10 +1,13 @@
+import { useState } from "react";
 import type { LobbyClientMessage, LobbyState } from "../../../shared/lobby";
+import { RenameForm } from "./RenameForm";
 
 type Props = {
   lobby: LobbyState;
   connectedIds: string[];
   playerId: string;
   send: (message: LobbyClientMessage) => void;
+  onRename: (name: string) => void;
   /** 入口の画面へ戻る */
   onExit: () => void;
 };
@@ -15,8 +18,10 @@ export function RoomMenu({
   connectedIds,
   playerId,
   send,
+  onRename,
   onExit,
 }: Props) {
+  const [renaming, setRenaming] = useState(false);
   const { phase, hostId } = lobby;
   const isHost = hostId === playerId;
   const hostIsAbsent = hostId === null || !connectedIds.includes(hostId);
@@ -32,11 +37,21 @@ export function RoomMenu({
     onExit();
   }
 
+  if (renaming) {
+    return (
+      <RenameForm
+        currentName={lobby.members.find((m) => m.id === playerId)?.name ?? ""}
+        onRename={onRename}
+        onClose={() => setRenaming(false)}
+      />
+    );
+  }
+
   return (
     <nav className="room-menu" aria-label="部屋の操作">
       {!isHost && hostIsAbsent && (
         <button type="button" onClick={() => send({ type: "takeHost" })}>
-          Host を引き継ぐ
+          ホストを引き継ぐ
         </button>
       )}
       {isHost && phase === "playing" && (
@@ -49,6 +64,9 @@ export function RoomMenu({
           {phase === "waiting" ? "キャンセル" : "部屋を終了"}
         </button>
       )}
+      <button type="button" onClick={() => setRenaming(true)}>
+        名前を変える
+      </button>
       <button type="button" onClick={leave}>
         抜ける
       </button>

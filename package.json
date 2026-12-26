@@ -3,7 +3,8 @@
   "private": true,
   "workspaces": ["frontend", "backend"],
   "scripts": {
-    "dev": "npm run build -w frontend && npm run dev -w backend",
+    "dev": "npm run build -w frontend && rm frontend/out/.assetsignore && npm run dev -w backend",
+    "deploy": "npm run build -w frontend && npm run deploy -w backend",
     "test": "npm run test -w backend",
     "typecheck": "npm run typecheck -w backend && npm run typecheck -w frontend"
   }

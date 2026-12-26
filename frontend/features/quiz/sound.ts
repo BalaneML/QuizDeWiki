@@ -1,8 +1,15 @@
 import { useEffect, useRef } from "react";
 import type { QuizState } from "../../../shared/quiz";
 
-const SOUND_NAMES = ["buzz", "correct", "wrong"] as const;
-type SoundName = (typeof SOUND_NAMES)[number];
+/** public/sounds/ の中のファイル名。local/ は公開版に入れない音 */
+const SOUND_NAMES = [
+  "buzz",
+  "correct",
+  "wrong",
+  "local/faaah",
+  "local/boom",
+] as const;
+export type SoundName = (typeof SOUND_NAMES)[number];
 
 /** 音の始まりとみなす大きさ。これより小さい部分は無音として飛ばす */
 const SILENCE_LEVEL = 0.01;
@@ -20,10 +27,23 @@ function unlock() {
   if (context.state !== "running") void context.resume();
 }
 
+function soundUrl(name: SoundName): string {
+  return `/sounds/${name}.mp3`;
+}
+
+/** 音のファイルが置いてあれば true */
+export async function hasSound(name: SoundName): Promise<boolean> {
+  try {
+    return (await fetch(soundUrl(name), { method: "HEAD" })).ok;
+  } catch {
+    return false;
+  }
+}
+
 /** 音のファイルは git に入れていないので、無ければその音だけ鳴らさない */
 async function load(audio: AudioContext, name: SoundName): Promise<void> {
   try {
-    const response = await fetch(`/sounds/${name}.mp3`);
+    const response = await fetch(soundUrl(name));
     if (!response.ok) return;
     const buffer = await audio.decodeAudioData(await response.arrayBuffer());
     sounds.set(name, { buffer, start: findStart(buffer) });
@@ -40,7 +60,8 @@ function findStart(buffer: AudioBuffer): number {
   return Math.max(index, 0) / buffer.sampleRate;
 }
 
-function play(name: SoundName): void {
+/** この端末で鳴らす。続けて呼ぶと、前の音を止めずに重ねて鳴らす */
+export function playSound(name: SoundName): void {
   const sound = sounds.get(name);
   // 止まっている間に鳴らすと、動き出したときに遅れて聞こえてしまう
   if (context === null || context.state !== "running" || !sound) return;
@@ -62,11 +83,6 @@ export function useSoundUnlock(): void {
   }, []);
 }
 
-/** 早押しボタンを押した音を、押した人の端末だけで鳴らす */
-export function playBuzz(): void {
-  play("buzz");
-}
-
 /** 新しい判定が届いたら、○と×の音を鳴らす。△では鳴らさない */
 export function useJudgeSound(quiz: QuizState | null): void {
   /** 最後に見た判定の番号。まだ状態が届いていなければ undefined */
@@ -82,7 +98,7 @@ export function useJudgeSound(quiz: QuizState | null): void {
       turn !== seenTurn.current;
     seenTurn.current = turn;
     if (!isNew) return;
-    if (quiz.undo?.result === "correct") play("correct");
-    if (quiz.undo?.result === "wrong") play("wrong");
+    if (quiz.undo?.result === "correct") playSound("correct");
+    if (quiz.undo?.result === "wrong") playSound("wrong");
   }, [quiz]);
 }

@@ -29,7 +29,8 @@ npm test -w backend -- -t "後から入った人"      # 名前で絞る（-w ba
 
 - `npm run dev` は画面の変更を監視しない。`frontend/` を変えたら実行し直す。
 - `backend/wrangler.jsonc` を変えたら `npm run typecheck` を実行する。git に入れない `backend/worker-configuration.d.ts`（`Env` の型）がここで作り直される。
-- リンターとデプロイ用のスクリプトは無い。
+- 公開は `npm run deploy`。公開版から除く音は `frontend/public/.assetsignore` に書く。`npm run dev` はこれを `out/` から消すので、`dev` のあとに書き出し直さず `wrangler deploy` を直接実行しない。
+- リンターは無い。
 
 ## 構成
 

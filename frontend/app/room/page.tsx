@@ -31,12 +31,18 @@ function RoomEntrance() {
   const [player, setPlayer] = useState(savedPlayer);
 
   if (!/^[a-z0-9]{6}$/.test(roomId)) return <RoomNotFound />;
-  if (player !== null) return <Room roomId={roomId} player={player} />;
+  if (player !== null) {
+    return <Room roomId={roomId} player={player} onRename={changeName} />;
+  }
 
   function enter(event: FormEvent) {
     event.preventDefault();
-    if (name.trim() === "") return;
-    savePlayerName(name.trim());
+    if (name.trim() !== "") changeName(name.trim());
+  }
+
+  /** 部屋にいる間に変えると、新しい名前でつなぎ直す。ID は同じなので、得点と役割は残る */
+  function changeName(newName: string) {
+    savePlayerName(newName);
     setPlayer(savedPlayer());
   }
 
@@ -68,7 +74,13 @@ function RoomNotFound() {
   );
 }
 
-function Room({ roomId, player }: { roomId: string; player: Player }) {
+type RoomProps = {
+  roomId: string;
+  player: Player;
+  onRename: (name: string) => void;
+};
+
+function Room({ roomId, player, onRename }: RoomProps) {
   const router = useRouter();
   const { connected, closed, view, send } = useRoom(roomId, player);
   useJudgeSound(view?.quiz ?? null);
@@ -109,8 +121,7 @@ function Room({ roomId, player }: { roomId: string; player: Player }) {
           members={members}
           connectedIds={connectedIds}
           playerId={player.id}
-          // 出題者が、誰に答えさせるかを一覧でも見分けられるようにする
-          highlightedId={isQuestioner ? quiz.answererId : null}
+          highlightedId={lobby.phase === "playing" ? quiz.answererId : null}
           questionerId={lobby.phase === "playing" ? lobby.questionerId : null}
           onAdjust={
             lobby.phase === "playing" && isQuestioner
@@ -121,7 +132,11 @@ function Room({ roomId, player }: { roomId: string; player: Player }) {
         />
       )}
 
-      <RoomMenu {...lobbyProps} onExit={() => router.push("/")} />
+      <RoomMenu
+        {...lobbyProps}
+        onRename={onRename}
+        onExit={() => router.push("/")}
+      />
     </>
   );
 }
